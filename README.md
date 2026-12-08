@@ -4,7 +4,7 @@
 
 Застосунок розрахований на польове використання: великі елементи керування, мінімум зайвих дій, робота без серверної логіки та можливість публікації через GitHub Pages.
 
-Поточна версія: **0.16.0**
+Поточна версія: **0.16.2**
 
 ---
 
@@ -282,33 +282,32 @@ wind-drift/
 │  │  ├─ trajectory.js
 │  │  ├─ windCorrection.js
 │  │  └─ index.js
-│  │
 │  ├─ ui/
 │  │  ├─ app.js
 │  │  ├─ state.js
 │  │  └─ components.js
-│  │
 │  ├─ storage/
-│  │
+│  │  └─ localStorage.js
 │  └─ version.js
-│
 ├─ tests/
 │  ├─ parser.test.mjs
 │  ├─ calculator.test.mjs
-│  └─ state.test.mjs
-│
-├─ public/
-│  ├─ index.html
-│  ├─ styles.css
-│  └─ icons/
-│
+│  ├─ state.test.mjs
+│  └─ storage.test.mjs
+├─ icons/
+│  ├─ apple-touch-icon.png
+│  ├─ icon-192.png
+│  ├─ icon-512.png
+│  └─ favicon-32.png
 ├─ samples/
 │  └─ AB-Rangecard-example.csv
-│
 ├─ scripts/
 │  └─ dev-server.mjs
-│
 ├─ index.html
+├─ styles.css
+├─ manifest.json
+├─ apple-touch-icon.png
+├─ favicon.png
 ├─ README.md
 ├─ package.json
 └─ .gitignore
@@ -622,7 +621,7 @@ Repository
 
 ## Поточний статус
 
-Версія `0.16.0` — це робочий статичний прототип із:
+Версія `0.16.2` — це робочий статичний прототип із:
 
 - готовим calculation core;
 - імпортом Applied Ballistics CSV;
@@ -677,3 +676,29 @@ Repository
 - `apple-touch-icon.png` також лежить у корені як conventional fallback;
 - `/public/` залишено лише як redirect на корінь для сумісності зі старими посиланнями;
 - GitHub Pages тепер має відкривати застосунок без проміжного redirect, що надійніше для Safari Add to Home Screen.
+
+
+## v0.16.1
+
+Остаточне видалення `public/`.
+
+- папку `public/` повністю видалено з репозиторію;
+- застосунок працює безпосередньо з кореня GitHub Pages;
+- локальний dev-server тепер відкриває `/`, а не `/public/`;
+- усі web assets залишаються в root: `index.html`, `styles.css`, `manifest.json`, `icons/`;
+- README синхронізовано з фактичною структурою проєкту.
+
+
+## v0.16.2
+
+Жорстке усунення browser/iOS cache для версії та іконок.
+
+- версія у футері тепер записана безпосередньо в `index.html` і не залежить від кешованого `version.js`;
+- головний ES module завантажується як `app.js?v=0.16.2`;
+- усі внутрішні JS imports отримують version query;
+- CSS і manifest отримують version query;
+- favicon та Apple Touch Icon мають нові фізичні filenames;
+- додано `apple-touch-icon-precomposed`;
+- додано `favicon.ico` як desktop fallback;
+- manifest використовує versioned 192×192 та 512×512 icons;
+- conventional `apple-touch-icon.png` у root збережений як Safari fallback.

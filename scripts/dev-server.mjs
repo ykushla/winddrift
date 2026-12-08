@@ -10,7 +10,7 @@ const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; ch
 http.createServer(async (req, res) => {
   try {
     let pathname = decodeURIComponent(new URL(req.url, `http://${req.headers.host}`).pathname);
-    if (pathname === '/') pathname = '/public/';
+    if (pathname === '/') pathname = '/index.html';
     let file = path.resolve(root, `.${pathname}`);
     if (!file.startsWith(root)) throw new Error('Forbidden');
     if ((await stat(file)).isDirectory()) file = path.join(file, 'index.html');
@@ -21,4 +21,4 @@ http.createServer(async (req, res) => {
     res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
     res.end('Not found');
   }
-}).listen(port, () => console.log(`Wind Drift: http://localhost:${port}/public/`));
+}).listen(port, () => console.log(`Wind Drift: http://localhost:${port}/`));

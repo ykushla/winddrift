@@ -1,10 +1,9 @@
-import { APP_VERSION } from '../version.js';
 import {
   parseAppliedBallisticsCsv,
   chooseWindCalibration,
   validateWindProfile,
   calculateWindCorrection
-} from '../core/index.js';
+} from '../core/index.js?v=0.16.2';
 import {
   createInitialState,
   getPointCoordinates,
@@ -16,10 +15,16 @@ import {
   clampTargetDistance,
   getProfileMaxRange,
   MIN_TARGET_DISTANCE
-} from './state.js';
-import { windPointTemplate, formatNumber, clockLabel, clockFaceTemplate, normalizeClock } from './components.js';
+} from './state.js?v=0.16.2';
+import { windPointTemplate, formatNumber, clockLabel, clockFaceTemplate, normalizeClock } from './components.js?v=0.16.2';
+import {
+  loadWorkingState,
+  saveWorkingState,
+  clearWorkingState
+} from '../storage/localStorage.js?v=0.16.2';
 
 const state = createInitialState();
+let storageReady = false;
 const $ = selector => document.querySelector(selector);
 
 const els = {
@@ -50,9 +55,6 @@ const els = {
 };
 
 
-if (els.appVersion) {
-  els.appVersion.textContent = APP_VERSION;
-}
 
 
 const pageLabels = {
@@ -133,6 +135,47 @@ function setImportMessage(message, type = 'info') {
   els.importMessage.textContent = message;
 }
 
+function persistWorkingState() {
+  if (!storageReady) return;
+  const result = saveWorkingState(state);
+  if (!result.ok) {
+    console.warn('Не вдалося зберегти стан Wind Drift у localStorage.', result.error);
+  }
+}
+
+function restoreWorkingState() {
+  const saved = loadWorkingState();
+  if (!saved) return false;
+
+  try {
+    if (saved.profile) {
+      const validation = validateWindProfile(saved.profile);
+      if (!validation.ok) throw new Error(validation.errors.join(' '));
+
+      state.profile = saved.profile;
+      state.calibration = chooseWindCalibration(saved.profile);
+      state.importWarnings = validation.warnings;
+    }
+
+    const maxRange = getProfileMaxRange(state.profile);
+    state.targetDistance = clampTargetDistance(saved.targetDistance, maxRange);
+
+    if (Array.isArray(saved.windPoints) && saved.windPoints.length >= 2) {
+      state.windPoints = normalizeWindPointPositions(
+        saved.windPoints.map(point => ({ ...point })),
+        state.targetDistance
+      );
+    }
+
+    state.interpolation = 'linear';
+    return true;
+  } catch (error) {
+    console.warn('Збережений стан Wind Drift пошкоджений або несумісний.', error);
+    clearWorkingState();
+    return false;
+  }
+}
+
 function renderProfile() {
   if (!state.profile) {
     els.profileName.textContent = 'Профіль не завантажено';
@@ -189,6 +232,7 @@ function recalculate() {
 
   if (!state.profile || !state.calibration) {
     renderResult();
+    persistWorkingState();
     return;
   }
 
@@ -205,6 +249,7 @@ function recalculate() {
   }
 
   renderResult();
+  persistWorkingState();
 }
 
 function setClockPreview(clock) {
@@ -554,10 +599,19 @@ document.addEventListener('keydown', event => {
   if (event.key === 'Escape') closeNavMenu();
 });
 
+restoreWorkingState();
+storageReady = true;
+
 els.targetDistance.min = MIN_TARGET_DISTANCE;
 els.targetDistance.max = getProfileMaxRange(state.profile);
-els.targetDistance.value = state.targetDistance;
+els.targetDistance.value = formatNumber(state.targetDistance, 0);
+
+if (state.profile) {
+  els.importMessage.hidden = true;
+  els.importMessage.textContent = '';
+}
+
 applyTheme(getPreferredTheme());
 renderProfile();
 renderWindPoints();
-renderResult();
+recalculate();

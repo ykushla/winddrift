@@ -1,5 +1,5 @@
-import { buildWindInterpolator } from './windInterpolation.js';
-import { interpolateTrajectoryValue, mcCoyLitzSegmentWeights } from './trajectory.js';
+import { buildWindInterpolator } from './windInterpolation.js?v=0.16.2';
+import { interpolateTrajectoryValue, mcCoyLitzSegmentWeights } from './trajectory.js?v=0.16.2';
 
 const EPS = 1e-12;
 
