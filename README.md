@@ -4,7 +4,7 @@
 
 Застосунок розрахований на польове використання: великі елементи керування, мінімум зайвих дій, робота без серверної логіки та можливість публікації через GitHub Pages.
 
-Поточна версія: **0.15.1**
+Поточна версія: **0.15.2**
 
 ---
 
@@ -622,7 +622,7 @@ Repository
 
 ## Поточний статус
 
-Версія `0.15.1` — це робочий статичний прототип із:
+Версія `0.15.2` — це робочий статичний прототип із:
 
 - готовим calculation core;
 - імпортом Applied Ballistics CSV;
@@ -651,3 +651,16 @@ Repository
 - `apple-touch-icon` явно підключено для iPhone;
 - `manifest.json` використовує 192×192 і 512×512 PNG;
 - до шляхів іконок додано version query для оновлення browser cache.
+
+
+## v0.15.2
+
+Виправлення іконки iPhone / Add to Home Screen.
+
+- `apple-touch-icon.png` додано також у корінь репозиторію;
+- root `index.html` тепер явно оголошує `apple-touch-icon`;
+- додано `apple-mobile-web-app-capable`;
+- додано `apple-mobile-web-app-title`;
+- додано `apple-mobile-web-app-status-bar-style`;
+- для `apple-touch-icon` прибрано query-параметр, оскільки iOS Safari може поводитися з ним нестабільно;
+- у `manifest.json` іконки також використовують чисті відносні шляхи без query-параметрів.
